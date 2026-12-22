@@ -1,7 +1,7 @@
 {
-  "name": "context-mode-fork",
+  "name": "context-mode",
   "interface": {
-    "displayName": "context-mode-fork"
+    "displayName": "context-mode"
   },
   "plugins": [
     {
