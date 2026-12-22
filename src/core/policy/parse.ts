@@ -3,9 +3,12 @@
 // DEVIATIONS D-M3-E1-1 (process substitution parses), -3 (if/while/until/for bodies, depth count, assignment
 // carriers), -4 (redirect forms), -5 (bounded sink marks the whole pipeline; head -c N needs N <= OUTPUT_CAP).
 // parseShell never throws.
-import { JQ_WHITELIST, MAX_NEST_DEPTH, OUTPUT_CAP } from "../contracts/constants.ts";
+import { MAX_NEST_DEPTH, OUTPUT_CAP } from "../contracts/constants.ts";
 import type { ParseErrorConstruct, ParseResult, SimpleCommand, Token } from "../contracts/types.ts";
+import { curlOutput } from "./curl.ts";
+import { jqSink } from "./jq.ts";
 import { dequote, isAssignment, scan, substitutions } from "./lexer.ts";
+export { jqWhitelisted } from "./jq.ts";
 
 const SEPARATORS: readonly string[] = [";", "&", "&&", "||"];
 const PIPES: readonly string[] = ["|", "|&"];
@@ -36,10 +39,7 @@ const OPT = "-";
 const LONG_OPT = "--";
 const OPT_VALUE = "=";
 const PATH_SEP = "/";
-const OUTPUT_FLAGS: Readonly<Record<string, { short: string; long: string }>> = Object.freeze({
-  curl: { short: "o", long: "--output" },
-  wget: { short: "O", long: "--output-document" },
-});
+const WGET_OUTPUT = { short: "O", long: "--output-document" };
 const SINK = Object.freeze({ head: "head", wc: "wc", grep: "grep", jq: "jq" });
 const HEAD_BYTES = "-c";
 const HEAD_BYTES_LONG = "--bytes";
@@ -54,8 +54,6 @@ const at = (p: Ctx, k = 0): Token | undefined => p.toks[p.i + k];
 const isOp = (t: Token | undefined, text: string): boolean => t !== undefined && t.kind === "op" && t.text === text;
 const isWord = (t: Token | undefined, text: string): boolean => t !== undefined && t.kind === "word" && t.text === text;
 const isDigit = (c: string): boolean => c !== "" && c >= "0" && c <= "9";
-const isWordChar = (c: string): boolean =>
-  isDigit(c) || (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_";
 
 /** Last path part: `/usr/bin/curl` -> `curl`, `./gradlew` -> `gradlew`. */
 export function baseName(word: string): string {
@@ -65,8 +63,10 @@ export function baseName(word: string): string {
 
 /** impl/08 §2.3 step 5, argv0 part: curl -o / wget -O (also clustered, `--opt=v`) to a word that is not stdout. */
 export function writesFile(argv0: string, args: readonly string[]): boolean {
-  const flag = OUTPUT_FLAGS[argv0.toLowerCase()];
-  if (flag === undefined) return false;
+  const name = argv0.toLowerCase();
+  if (name === "curl") return curlOutput(args)?.file === true;
+  if (name !== "wget") return false;
+  const flag = WGET_OUTPUT;
   for (let k = 0; k < args.length; k++) {
     const a = args[k];
     if (a === LONG_OPT) break;
@@ -110,36 +110,13 @@ function grepCounts(args: readonly string[]): boolean {
   return false;
 }
 
-function jqPath(s: string): boolean {
-  if (!s.startsWith(JQ_WHITELIST.fieldSep)) return false;
-  for (const seg of s.slice(JQ_WHITELIST.fieldSep.length).split(JQ_WHITELIST.fieldSep)) {
-    if (seg === "") return false;
-    for (const c of seg) if (!isWordChar(c)) return false;
-  }
-  return true;
-}
-
-/** impl/08 §2.4: closed jq filter whitelist, walked by hand. */
-export function jqWhitelisted(filter: string): boolean {
-  const s = filter.trim();
-  if (s === JQ_WHITELIST.identity || s === JQ_WHITELIST.length) return true;
-  const bar = s.indexOf(JQ_WHITELIST.pipeLength.charAt(0));
-  if (bar < 0) return jqPath(s);
-  const left = s.slice(0, bar).trim();
-  const right = JQ_WHITELIST.pipeLength.slice(1).trim();
-  return (left === JQ_WHITELIST.identity || jqPath(left)) && s.slice(bar + 1).trim() === right;
-}
-
 /** impl/08 §2.3 step 6: argv0 is head -c N, wc, grep -c, or jq with one whitelisted filter. */
 function isBoundedSink(c: SimpleCommand): boolean {
   const name = c.argv0.toLowerCase();
   if (name === SINK.wc) return true;
   if (name === SINK.head) return headBounded(c.args);
   if (name === SINK.grep) return grepCounts(c.args);
-  if (name === SINK.jq) {
-    const positional = c.args.filter((a) => !a.startsWith(OPT));
-    return positional.length === 1 && jqWhitelisted(positional[0]);
-  }
+  if (name === SINK.jq) return jqSink(c.args);
   return false;
 }
 

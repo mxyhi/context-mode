@@ -442,11 +442,11 @@ export const VERSION_PROBE_FLAGS = Object.freeze(["--version", "-v"] as const); 
 export const BOUNDED_UNLESS_VERBOSE = Object.freeze(["cp", "mv", "rm"] as const);
 export const VERBOSE_FLAGS = Object.freeze(["-v", "--verbose"] as const); // any of these in args removes BOUNDED_UNLESS_VERBOSE commands out of the set
 
-// impl/08 §2.4: closed jq filter whitelist, checked by walking the string (no regex). After stripping quotes the
-// filter is exactly `identity`, exactly `length`, a dotted path (fieldSep + [A-Za-z0-9_]+, repeated), or a dotted
-// path followed by `pipeLength` (spaces around "|" allowed). Anything else -> not a bounded sink.
+// impl/08 §2.4: shared jq tokens. policy/jq.ts recognizes projections; identity alone is a dump.
 export const JQ_WHITELIST: Readonly<{ identity: "."; length: "length"; pipeLength: "| length"; fieldSep: "." }> =
   Object.freeze({ identity: ".", length: "length", pipeLength: "| length", fieldSep: "." });
+export const JQ_MAX_FIELDS = 32;
+export const JQ_MAX_FILTER_CHARS = 4096;
 
 // TOOL_PREFIX_SLOT is replaced by row.toolNamePrefix in deny and resume texts. The PreToolUse hint texts
 // (BASH/GREP/READ/MCP_HINT, HINT_KEY) are retired: D-M7-RR-2, DECISIONS-r10 (2).
@@ -458,8 +458,7 @@ export const NEVER_DENY_HOSTS = Object.freeze(["claude.ai", "claude.site", "clau
 
 // impl/08 §6.1 step 5c rule tables (argv0 compared lowercased, after unwrap and baseName).
 export const CURL_COMMANDS = Object.freeze(["curl", "wget"] as const);
-// ADR-0008 "#166 silent/verbose curl checks stay" (v1 routing.mjs:745-765): a body that goes to a file or a bounded
-// sink is still a deny when the call is not silent (progress meter on stderr) or is verbose.
+// ADR-0008 #166: a file transfer needs a quiet progress meter. curl.ts parses curl options with their values.
 export const CURL_SILENT_FLAGS: Readonly<Record<"curl" | "wget", { short: string; long: string }>> =
   Object.freeze({ curl: { short: "s", long: "--silent" }, wget: { short: "q", long: "--quiet" } });
 export const CURL_VERBOSE_FLAGS = Object.freeze(["-v", "--verbose", "--trace", "--trace-ascii"] as const);

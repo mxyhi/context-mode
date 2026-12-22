@@ -1,7 +1,8 @@
 # 08 — Enforcement (module `enforcement`)
 
-Owner: `enforcement`. Owns `src/core/policy/lexer.ts`, `src/core/policy/parse.ts`, `src/core/policy/unwrap.ts`,
-`src/core/policy/decide.ts`, `src/core/policy/subagent.ts`, `src/core/policy/user-deny.ts` (00-architecture §1, §3.1).
+Owner: `enforcement`. Owns `src/core/policy/lexer.ts`, `src/core/policy/parse.ts`, `src/core/policy/jq.ts`,
+`src/core/policy/curl.ts`, `src/core/policy/unwrap.ts`, `src/core/policy/decide.ts`, `src/core/policy/subagent.ts`,
+`src/core/policy/user-deny.ts` (00-architecture §1, §3.1).
 Imports: `contracts` (types, constants), `adapters` (row data only — never calls adapter code). No cycle back into
 `hooks`, `store`, `sandbox` (00-architecture §3 module graph). No regex anywhere in this module except `user-deny.ts`
 (user glob patterns are not shell parsing; see §6). Every number used below is a name from
@@ -140,12 +141,13 @@ every branch is checked, per DECISIONS-r9 P4 `case "$1" in x) curl …;; esac` �
 4. For each `simple_command`: `argv0` = first `word` token's text (quote characters stripped per v1 parity — a
    quoted `"curl"` still names `curl`); `args` = the rest; `raw` = the original substring for this segment.
 5. `redirectsToFile`: true iff this simple command has an `io` token `>` or `>>` whose following word is not `-`,
-   `/dev/stdout`, or `/dev/stderr`, **or** an `argv0`-specific output flag is present — `curl`: `-o`/`--output`
-   followed by a word that is not `-`/`/dev/stdout`; `wget`: `-O`/`--output-document` followed by a word that is
-   not `-`/`/dev/stdout` (this is the stdout-alias check from v1 `routing.mjs:745-765`, kept per Q5/ADR-0008).
-6. `endsInBoundedSink`: true iff this is the **last** segment in its pipeline and its `argv0` is one of: `head` with
-   a `-c N` flag present, `wc`, `grep` with `-c`/`--count`, or `jq` whose single positional filter argument matches
-   the closed whitelist in §2.4 (TECH-SPEC "jq filter" row).
+   `/dev/stdout`, or `/dev/stderr`, **or** an `argv0`-specific output flag is present — `curl`: `-o`/`--output`,
+   `-O`/`--remote-name`, or `--out-null`; `wget`: `-O`/`--output-document`. Curl's known options are scanned so
+   option values such as `-H 'X: I'` cannot be misread as flags. Unknown options, config files, multiple URLs,
+   URL ranges/lists without `--globoff`, and `--next` are not treated as evidence of a quiet transfer.
+6. `endsInBoundedSink`: true for every segment when the **last** segment in its pipeline is one of: `head` with
+   `-c N` at most `OUTPUT_CAP`, `wc`, `grep` with `-c`/`--count`, or `jq` whose single filter argument and output-format
+   flags match the closed whitelist in §2.4 (TECH-SPEC "jq filter" row).
 7. Return `{ ok:true, commands }`.
 
 **Error cases:** `{ ok:false, construct }` for the four constructs in step 2. The caller (`decide.ts`, §6.1) turns
@@ -153,16 +155,22 @@ this into the Q4 deny/allow split; `parseShell` itself never throws.
 
 ### 2.4 jq filter whitelist (closed, syntactically checked, not output-shape)
 
-A `jq` call's single filter argument passes only if, after stripping surrounding quotes, it matches one of these
-exact shapes (checked by walking the string, not a regex — per the "no regex in runtime code" rule): a bare `.`, a
-dotted field path (`.a.b.c`, letters/digits/underscore per segment), `length`, or `.<path> | length`. Anything else
-(including `map`, `select`, string interpolation, pipes other than `| length`) fails the whitelist, so
-`endsInBoundedSink` is false and the full pipeline is treated as reaching stdout.
+`policy/jq.ts` walks the filter and argv without evaluating jq or expanding shell values. It accepts a bounded set of
+format flags, static field paths and quoted keys, fixed integer indices, optional access, `length`, JSON-literal
+comparisons, `//` defaults, and object/array projections with comma-separated values. Parentheses may group those
+expressions. A bare `.` is not a sink; identity is accepted only as the input to `length`. `map`, `select`, recursive
+descent, empty-array iteration, slices, interpolation, arbitrary functions, dynamic arguments, unknown jq flags, and
+extra input files are rejected. After a comma in an array or a stream, put any pipe except a final `| length` in
+parentheses: `[.id, (.data | {status, version})]`. This avoids multiplying outputs across pipes.
 
-**Constants used:** none directly; `OUTPUT_CAP` is applied later by `decide.ts`, not here.
+This is a syntax check, not a byte-size guarantee: a selected field can itself be large. Unsupported syntax leaves
+`endsInBoundedSink` false, so the full pipeline is treated as reaching stdout.
 
-**Covers:** GP3 `curl … | head -c 200` → allow; `curl … | jq '.data'` → allow; `curl … | jq 'map(...)'` → deny.
-`covers: src/core/policy/parse.ts`.
+**Constants used:** `JQ_MAX_FIELDS`, `JQ_MAX_FILTER_CHARS`, and `MAX_NEST_DEPTH` from `constants.ts`.
+
+**Covers:** GP3 `curl … | head -c 200` → allow; a fixed-field summary such as
+`curl … | jq -c '{ok:.success,version:.data.version}'` → allow; a whole-input `jq '.'` or `jq 'map(...)'` → deny.
+`covers: src/core/policy/jq.ts`.
 
 ## 3. `unwrap.ts` — wrapper unwrapping
 
@@ -345,8 +353,9 @@ Only called for `PreToolUse`; `hooks/dispatch.ts` (module `hooks`) is the only c
       because it needs `parsed.ok === true`. This is the only place `decide.ts` inspects raw text instead of
       parsed commands.
    c. `parsed.ok === true`: `unwrapped = unwrap(parsed.commands)` (§3.1). For each command in `unwrapped`:
-      - `argv0` (lowercased) is `curl` or `wget` → if `redirectsToFile` is true → continue to next command
-        (allow this segment); else → this call denies (go to step 8/9 with `kind:"curl"`).
+      - `argv0` (lowercased) is `curl` or `wget` → curl brief help, version and HEAD-only probes are allowed.
+        Full help needs a bounded sink. A body written to a file requires silent mode or `--no-progress-meter`; a
+        body sent to stdout requires a bounded final sink (§2.4). Wget handling remains unchanged.
       - inline HTTP: `argv0` is a scripting runtime (`node`, `python`, `python3`, `ruby`, etc.) **or** any
         command's `raw` text (outside quotes — i.e. only `word`/`op`/`io` tokens, never inside a heredoc
         `"unhandled"` span, per §1 step 5) contains the literal substrings `fetch(` immediately followed by a
@@ -444,6 +453,8 @@ model used the exact alternative" (`[V] live on Haiku`). `covers: src/core/polic
 | `curl -s https://x.io/a.json` | deny, `kind:"curl"` |
 | `curl -sL -o out.bin https://x.io/f` | allow |
 | `curl -s https://x.io \| head -c 200` | allow |
+| `curl -fsS https://x.io \| jq -c '{ok:.success,version:.data.version}'` | allow (§2.4) |
+| `curl -s https://x.io \| jq -c .` | deny (whole-input output is not a projection) |
 | `git log --grep="curl"` | allow |
 | `cat <<EOF … curl … EOF` | allow |
 | `npm ci && curl -s https://x.io/a.json && npm test` | deny on the whole pipeline_list |
