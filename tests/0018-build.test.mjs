@@ -1273,10 +1273,10 @@ describe("ADR-0023 build: native host manifests", () => {
   // `codex plugin list --json` prints source.source "local"). The entry points at the one built copy; no npm entry.
   test("[ADR-0023] native/codex-main: main tree .agents/plugins/marketplace.json points at the built plugin subfolder (local source, no npm)", () => {
     const mk = json(main, ".agents/plugins/marketplace.json");
-    assert.equal(mk.name, "context-mode");
+    assert.equal(mk.name, "context-mode-fork");
     assert.equal(mk.plugins.length, 1);
     const [entry] = mk.plugins;
-    assert.equal(entry.name, "context-mode", "codex plugin add context-mode@context-mode");
+    assert.equal(entry.name, "context-mode", "codex plugin add context-mode@context-mode-fork");
     assert.deepEqual(entry.source, { source: "local", path: "./plugins/claude-code" });
     assert.ok(!JSON.stringify(mk).includes('"npm"'), "no npm entry");
     const root = path.join(main, "plugins", "claude-code");
