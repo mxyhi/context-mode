@@ -7,8 +7,8 @@ import { after, before, describe, test } from "node:test";
 import { CONC } from "./_lib/concurrency.mjs";
 import assert from "node:assert/strict";
 import { dequote, isAssignment, lex, scan, substitutions } from "../src/core/policy/lexer.ts";
-import { parseShell } from "../src/core/policy/parse.ts";
-import { MAX_NEST_DEPTH, OUTPUT_CAP, PARSE_ERROR_DENY_LINE, POLICY_UNREADABLE_LINE, READ_DENY_FIXED_CAP, REQUIRE_SECURITY_ENV, USER_DENY_REASON_PREFIX, prefixToolNames } from "../src/core/contracts/constants.ts";
+import { jqWhitelisted, parseShell } from "../src/core/policy/parse.ts";
+import { JQ_MAX_FIELDS, JQ_MAX_FILTER_CHARS, MAX_NEST_DEPTH, OUTPUT_CAP, PARSE_ERROR_DENY_LINE, POLICY_UNREADABLE_LINE, READ_DENY_FIXED_CAP, REQUIRE_SECURITY_ENV, USER_DENY_REASON_PREFIX, prefixToolNames } from "../src/core/contracts/constants.ts";
 import { unwrap } from "../src/core/policy/unwrap.ts";
 import { psDump, psWords } from "../src/core/policy/powershell.ts";
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -250,7 +250,7 @@ describe("ADR-0008 command parse", { concurrency: CONC }, () => {
   test("jq filter whitelist (§2.4)", () => {
     const ok = (f) => cmds(`curl -s x | jq ${f}`)[0].endsInBoundedSink;
     assert.equal(ok("'.data'"), true);
-    assert.equal(ok("."), true);
+    assert.equal(ok("."), false); // pretty-printing the full response is not a projection
     assert.equal(ok("-r .a.b_c.d1"), true);
     assert.equal(ok("'length'"), true);
     assert.equal(ok("'.items | length'"), true);
@@ -261,6 +261,43 @@ describe("ADR-0008 command parse", { concurrency: CONC }, () => {
     assert.equal(ok("'.a | length | length'"), false);
     assert.equal(ok("--arg a b .x"), false);
     assert.equal(ok(".x file.json"), false);
+  });
+
+  test("jq projections: fixed fields, indices, comparisons and summaries", () => {
+    for (const args of [
+      `-c '{ok:.success,domain_ok:(.data.server_address=="https://example.invalid"),version:.data.version}'`,
+      `-er '.data | {status, version, stats:{total:(.items | length), first:.items[0].name?}}'`,
+      `--compact-output '{name:.["display-name"] // "n/a", enabled:(.disabled != true)}'`,
+      `-r '[.data.id, .items[-1].status, .items | length]'`,
+      `-r '[.data.id, (.items | length), (.meta | {status, version})]'`,
+      `'.success, .data.version'`,
+      `'.data? | {ok:(.code == 200), "build-id":.meta."build-id"}'`,
+      `'{message:(.msg // "a, b | }"),size:(.data | length)}'`,
+    ]) assert.equal(cmds(`curl -fsS x | jq ${args}`)[0].endsInBoundedSink, true, args);
+  });
+
+  test("jq projections: reject streams, whole inputs, unknown programs and malformed filters", () => {
+    for (const args of [
+      `-c .`, `'{raw:.}'`, `'{x:(.)}'`, `'.ok, .'`, `'{a:.items[].name}'`, `'.data | .[] | {id}'`,
+      `'{x:map(.id)}'`, `'{x:..}'`, `'[.items[]]'`, `'{x:(.a // .)}'`, `'{x:inputs}'`,
+      `'{x:"\\(.items[])"}'`, `'{ok,}'`, `'{x:.a'`, `'{x:.a} | .'`, `'{x:(.a == "x)}'`,
+      `'.status // -.id'`, `'.data[1:4]'`, `'.data // "\\(.items[])"'`, `'.data | .[]?'`,
+      `'[.a,.b | .a,.b | .a,.b | .a,.b | .a,.b | .a,.b | .a,.b]'`,
+      `'.a,.b | [.c,.d | [.e,.f]]'`, `'.a,. | length, .b'`,
+      `-f .filter`, `--stream .id`, `--raw-input .id`, `'.id' -file`, `'{ok}' extra.json`,
+      `'${"(".repeat(10000)}.a${")".repeat(10000)}'`,
+    ]) assert.equal(cmds(`curl -s x | jq ${args}`)[0].endsInBoundedSink, false, args.slice(0, 80));
+  });
+
+  test("jq projections: enforce field, depth and character limits at their boundaries", () => {
+    const object = (n) => "{" + Array.from({ length: n }, (_, i) => `k${i}`).join(",") + "}";
+    const nested = (n) => "(".repeat(n) + ".id" + ")".repeat(n);
+    assert.equal(jqWhitelisted(object(JQ_MAX_FIELDS)), true);
+    assert.equal(jqWhitelisted(object(JQ_MAX_FIELDS + 1)), false);
+    assert.equal(jqWhitelisted(nested(MAX_NEST_DEPTH)), true);
+    assert.equal(jqWhitelisted(nested(MAX_NEST_DEPTH + 1)), false);
+    assert.equal(jqWhitelisted(".id".padEnd(JQ_MAX_FILTER_CHARS)), true);
+    assert.equal(jqWhitelisted(".id".padEnd(JQ_MAX_FILTER_CHARS + 1)), false);
   });
 
   test("heredoc body is never a command (#1221)", () => {
@@ -1229,6 +1266,39 @@ describe("ADR-0008 decide rule table and golden rows", () => {
     assert.equal(bashNoReplace("curl -o out.bin https://x.io/f").kind, "deny");
     assert.equal(bashNoReplace("curl -s -v -o out.bin https://x.io/f").kind, "deny");
     assert.notEqual(bashNoReplace("curl -s -o out.bin https://x.io/f").kind, "deny");
+  });
+
+  test("Codex: only the terminal jq projection bounds a transfer; user rules still win", () => {
+    const filter = `jq -c '{ok:.success,domain_ok:(.data.server_address=="https://example.invalid"),version:.data.version}'`;
+    const probe = `${CURL} | ${filter}`;
+    for (const cmd of [probe, `env FOO=1 /usr/bin/curl -fsSL x | ${filter}`, `wget -qO- x | ${filter}`]) {
+      assert.equal(bashNoReplace(cmd).kind, "allow", cmd);
+    }
+    for (const cmd of [`${probe} | cat`, `${probe} && ${CURL}`, `${CURL} | jq -c .`, `curl -sv x | ${filter}`, `curl --trace-ascii - x | ${filter}`]) {
+      assert.equal(bashNoReplace(cmd).kind, "deny", cmd);
+    }
+    assert.equal(bashNoReplace(probe, ["Bash(curl:*)"]).reason, USER_DENY_REASON_PREFIX + "Bash(curl:*)");
+  });
+
+  test("Codex: curl header and version probes, not flags inside option values or a second transfer", () => {
+    for (const cmd of [
+      "curl -I x", "curl -fsSIL --max-time 5 x", "curl --head --silent x", "curl -V", "curl --version | head -1",
+      "curl -h", "curl --help", "curl --help all | wc -l", "curl --head",
+      "curl -so- x | jq '.data.id'", "curl -H 'Accept: application/json' --no-progress-meter -o /dev/null x",
+      "curl -sS -o /dev/null -w '%{http_code}' x", "curl -s --out-null -w '%{time_total}' x",
+      "curl -s --unix-socket /tmp/api.sock http://localhost/status | jq -r '.version'",
+      "curl -I 'http://[::1]:8080/status'", "curl -Ig 'https://example.invalid/[1-2]'",
+    ]) assert.equal(bashNoReplace(cmd).kind, "allow", cmd);
+    for (const cmd of [
+      "curl -s x", "curl -si x", "curl -X HEAD x", "curl -s -w '%{http_code}' x", "curl -s -H 'X: I' x",
+      "curl -s -H -I x", "curl -s -AInfo x", "curl -s -Hfoo:bar x", "curl -s -- -I", "curl -svI x",
+      "curl --head --no-head x", "curl -I x --next y", "curl -I x -: y", "curl -s --out-null x y",
+      "curl -s -o /dev/null x y", "curl -sD- -o /dev/null x", "curl -s --dump-header - -o /dev/null x",
+      "curl -s --url @urls.txt", "curl -s -K config.txt", "curl --help all", "curl -M",
+      "curl -so- -o /dev/null x", "curl -so- -O x", "curl -sc- --out-null x",
+      "curl -I 'https://example.invalid/[1-9999]'", "curl -I --url 'https://example.invalid/{a,b}'",
+    ]) assert.equal(bashNoReplace(cmd).kind, "deny", cmd);
+    assert.equal(bashNoReplace("curl -I x", ["Bash(curl:*)"]).reason, USER_DENY_REASON_PREFIX + "Bash(curl:*)");
   });
 
   test("deny message: intent from description, tool prefix from the row", () => {

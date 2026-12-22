@@ -8,6 +8,7 @@ Agents installing this repo: read [install.md](install.md).
 
 **44K GitHub stars · 1.3M npm downloads** (read 2026-12-22, [stats.json](stats.json)) · on the Hacker News front page and GitHub Trending: [charts and sources](#adoption-stars-and-npm-downloads)
 
+> **Modified fork:** This build recognizes fixed-field `jq` projections and `curl` probes. The install commands below refer to upstream builds.
 > The Context Mode plugin is free and local, with its source open on GitHub. **Context Mode Gateway** is a separate hosted service with its own account and subscription. It takes the same idea from tool output to the whole conversation: Gateway Recall keeps long sessions searchable, and Gateway Memory shares what your agents learn across sessions and tools. [See how the Gateway works](https://contextmode.ai/docs/how-saving-works?utm_source=github&utm_medium=readme&utm_content=quote)
 
 <picture>
@@ -19,8 +20,7 @@ Agents installing this repo: read [install.md](install.md).
 
 ## Why
 
-A coding agent reads files, runs commands and fetches pages, and every result goes into its context window.
-The Context Mode plugin runs that work in a local sandbox, keeps the full output in a SQLite index on your machine, and gives the agent the part it asks for.
+A coding agent reads files, runs commands and fetches pages, and every result goes into its context window. The Context Mode plugin runs that work in a local sandbox, keeps the full output in a SQLite index on your machine, and gives the agent the part it asks for.
 
 - **The plugin is free forever.** Use it at home and at work, free of charge, under a source-available license.
 - **Runs on your machine.** The hooks, the sandbox and search run as local processes next to your agent.

@@ -16,6 +16,7 @@ import {
 } from "../contracts/constants.ts";
 import type { AdapterRow, CanonicalHookEvent, Decision, DenyKind, SimpleCommand, ProjectContext } from "../contracts/types.ts";
 import { dumpRunsThenReplaces, hasReplace } from "../../adapters/table.ts";
+import { curlOutput } from "./curl.ts";
 import { parseShell } from "./parse.ts";
 import { psDumpFiles } from "./powershell.ts";
 import { isScriptCall, isSubagentCall } from "./subagent.ts";
@@ -295,12 +296,19 @@ function denyKind(c: SimpleCommand): DenyKind | null {
 
 /** Body to a file is allowed only when silent and not verbose (#166, v1 routing.mjs:745-765). */
 function bodyReachesOutput(name: "curl" | "wget", c: SimpleCommand): boolean {
-  if (c.redirectsToFile) return !quiet(name, c.args);
-  return !c.endsInBoundedSink;
+  if (name === "curl") {
+    if (c.args.length === 1 && ["-V", "--version", "-h", "--help"].includes(c.args[0])) return false;
+    if (c.args[0] === "-h" || c.args[0] === "--help") return !c.endsInBoundedSink;
+    const output = curlOutput(c.args);
+    if (output === null) return true;
+    if (output.head) return false;
+    return c.redirectsToFile ? !output.silent : !c.endsInBoundedSink;
+  }
+  return c.redirectsToFile ? !wgetQuiet(c.args) : !c.endsInBoundedSink;
 }
 
-function quiet(name: "curl" | "wget", args: readonly string[]): boolean {
-  const flag = CURL_SILENT_FLAGS[name];
+function wgetQuiet(args: readonly string[]): boolean {
+  const flag = CURL_SILENT_FLAGS.wget;
   let silent = false;
   for (let k = 0; k < args.length; k++) {
     const a = args[k];
