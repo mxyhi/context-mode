@@ -1264,17 +1264,17 @@ var validateAsync = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse6 = _parse(_Err);
+  const parse7 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse6(schema, value, ctx, finalizeParams(fn, _params));
+    return parse7(schema, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var _decode = (_Err) => {
-  const parse6 = _parse(_Err);
+  const parse7 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse6(schema, value, _ctx, finalizeParams(fn, _params));
+    return parse7(schema, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
@@ -2360,7 +2360,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse6 = inst._zod.parse;
+  const parse7 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -2374,7 +2374,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse6(payload, ctx);
+    return parse7(payload, ctx);
   };
 }
 var arraySize = (input) => Array.isArray(input) ? input.length : -1;
@@ -8842,17 +8842,17 @@ var validateAsync3 = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode3 = (_Err) => {
-  const parse6 = _parse3(_Err);
+  const parse7 = _parse3(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse6(schema, value, ctx, finalizeParams2(fn, _params));
+    return parse7(schema, value, ctx, finalizeParams2(fn, _params));
   };
   return fn;
 };
 var _decode3 = (_Err) => {
-  const parse6 = _parse3(_Err);
+  const parse7 = _parse3(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse6(schema, value, _ctx, finalizeParams2(fn, _params));
+    return parse7(schema, value, _ctx, finalizeParams2(fn, _params));
   };
   return fn;
 };
@@ -9889,7 +9889,7 @@ function capSize2(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse6 = inst._zod.parse;
+  const parse7 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -9903,7 +9903,7 @@ function capSize2(inst, size) {
         }
       }
     }
-    return parse6(payload, ctx);
+    return parse7(payload, ctx);
   };
 }
 var arraySize2 = (input) => Array.isArray(input) ? input.length : -1;
@@ -18818,8 +18818,8 @@ var require_content_type = /* @__PURE__ */ __commonJSMin((exports) => {
   var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
   var QESC_REGEXP = /\\([\u000b\u0020-\u00ff])/g;
   var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
-  exports.parse = parse6;
-  function parse6(string9) {
+  exports.parse = parse7;
+  function parse7(string9) {
     if (!string9) throw new TypeError("argument string is required");
     var header = typeof string9 === "object" ? getcontenttype(string9) : string9;
     if (typeof header !== "string") throw new TypeError("argument string is required to be a string");
@@ -22007,21 +22007,21 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
   const { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizeComponentEncoding, isIPv4, nonSimpleDomain } = require_utils();
   const { SCHEMES, getSchemeHandler } = require_schemes();
   function normalize2(uri, options) {
-    if (typeof uri === "string") uri = serialize(parse6(uri, options), options);
-    else if (typeof uri === "object") uri = parse6(serialize(uri, options), options);
+    if (typeof uri === "string") uri = serialize(parse7(uri, options), options);
+    else if (typeof uri === "object") uri = parse7(serialize(uri, options), options);
     return uri;
   }
   function resolve10(baseURI, relativeURI, options) {
     const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
-    const resolved = resolveComponent(parse6(baseURI, schemelessOptions), parse6(relativeURI, schemelessOptions), schemelessOptions, true);
+    const resolved = resolveComponent(parse7(baseURI, schemelessOptions), parse7(relativeURI, schemelessOptions), schemelessOptions, true);
     schemelessOptions.skipEscape = true;
     return serialize(resolved, schemelessOptions);
   }
   function resolveComponent(base, relative5, options, skipNormalization) {
     const target = {};
     if (!skipNormalization) {
-      base = parse6(serialize(base, options), options);
-      relative5 = parse6(serialize(relative5, options), options);
+      base = parse7(serialize(base, options), options);
+      relative5 = parse7(serialize(relative5, options), options);
     }
     options = options || {};
     if (!options.tolerant && relative5.scheme) {
@@ -22065,7 +22065,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
   function equal(uriA, uriB, options) {
     if (typeof uriA === "string") {
       uriA = unescape(uriA);
-      uriA = serialize(normalizeComponentEncoding(parse6(uriA, options), true), {
+      uriA = serialize(normalizeComponentEncoding(parse7(uriA, options), true), {
         ...options,
         skipEscape: true
       });
@@ -22075,7 +22075,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
     });
     if (typeof uriB === "string") {
       uriB = unescape(uriB);
-      uriB = serialize(normalizeComponentEncoding(parse6(uriB, options), true), {
+      uriB = serialize(normalizeComponentEncoding(parse7(uriB, options), true), {
         ...options,
         skipEscape: true
       });
@@ -22128,7 +22128,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
     return uriTokens.join("");
   }
   const URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
-  function parse6(uri, opts) {
+  function parse7(uri, opts) {
     const options = Object.assign({}, opts);
     const parsed = {
       scheme: void 0,
@@ -22189,7 +22189,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin((exports, module) => {
     resolveComponent,
     equal,
     serialize,
-    parse: parse6
+    parse: parse7
   };
   module.exports = fastUri;
   module.exports.default = fastUri;
@@ -28075,6 +28075,7 @@ function toError(value) {
 }
 
 // src/core/contracts/constants.ts
+import { constants as BUFFER_LIMITS } from "node:buffer";
 var SERVER_KEY = "context-mode";
 var TOOL_ORDER = Object.freeze(["ctx_execute", "ctx_batch", "ctx_index", "ctx_search", "ctx_resume", "ctx_stats", "ctx_doctor", "ctx_upgrade", "ctx_purge"]);
 var OUTPUT_CAP = 16384;
@@ -28235,14 +28236,17 @@ var DECAY_X1000 = Object.freeze([
 var RRF_K = 60;
 var SOURCE_HANDLE_MAX_DIGITS = 10;
 var EXEC_TIMEOUT_MS = 6e5;
+var COLLECT_MAX_BYTES = BUFFER_LIMITS.MAX_STRING_LENGTH;
 var KILL_GRACE_MS = 1e3;
 var PIPE_EOF_GRACE_MS = 250;
 var PIPE_DRAIN_MAX_MS = 2e3;
 var DB_TIMEOUT_MS = 5e3;
+var JOURNAL_REPLY_WAIT_MS = 2 * DB_TIMEOUT_MS;
 var DEFERRED_STEP_DELAY_MS = 1e3;
 var DEFERRED_STEP_TRIES = 3;
 var SPOOL_CLAIM_ABANDONED_MS = 10 * 60 * 1e3;
 var SPOOL_PIECE_BYTES = INDEX_WRITE_CHUNK / 8;
+var HOOK_EXIT_WAL_MAX_BYTES = 64 * 1024 * 1024;
 var DB_WAL_SUFFIX = "-wal";
 var DB_SHM_SUFFIX = "-shm";
 var DB_TMP_SUFFIX = ".tmp";
@@ -28350,6 +28354,8 @@ var HOOK_FAIL_TOOLS = Object.freeze({
 });
 var HOOK_FAIL_REDIRECT = Object.freeze({
   read: 'Read it in parts with offset and limit, or call ctx_execute({language:"shell",code:"head -50 FILE"}); print only the answer.',
+  // #1620 D-1620-OMP-RANGE-HINT-1: the read redirect for a host whose read takes the line range in the path (OMP).
+  readPath: 'Call read({"path":"FILE:1-200"}) or ctx_execute({language:"shell",code:"head -50 FILE"}); print only the answer.',
   shell: 'Call ctx_execute({language:"shell",code:"ls"}) or ctx_batch instead; only the part that matches your intent comes back.',
   grep: 'Call ctx_execute({language:"shell",code:"grep -rn x ."}), or ctx_index the files and query ctx_search.',
   fetch: "Index the URL with ctx_index and query it with ctx_search."
@@ -28411,6 +28417,8 @@ var BET_META_PREFIX = "bet:";
 var LOSTBET_META_PREFIX = "lostbet:";
 var RECALL_QUERY_MAX_TERMS = 64;
 var RECALL_UNIT_CANDIDATES = 64;
+var RECALL_RANK_MARGIN_MS = 1500;
+var RECALL_RANK_START_MS = HOOK_TIMEOUT_MS - 2 * RECALL_RANK_MARGIN_MS;
 var SUBAGENT_SOURCE_PREFIX = "subagent:";
 var AGENT_ARG = "--agent";
 var DECAY_SCALE = 1e3;
@@ -28491,7 +28499,7 @@ function PURGE_SUMMARY(rows, scope) {
 var DECISION_SOURCE = "decision";
 var DECISION_USER_LABEL = "decision (user)";
 var RELEASE_REPO_URL = "https://github.com/mksglu/context-mode.git";
-var BUNDLE_SHA = true ? "6fee9dcc554f957a31f2c4b95e5653220873d758" : void 0;
+var BUNDLE_SHA = true ? "68451c8ff7c2cb3a400b63e0e00bb17247e22276" : void 0;
 var DOCTOR_CHECK_ORDER = Object.freeze(["D1", "D2", "D3", "D4", "D5", "D5b", "D6", "D7", "D8", "D9", "D10", "D11"]);
 var DOCTOR_LABEL = Object.freeze({
   D1: "version",
@@ -30320,6 +30328,8 @@ var ERROR_TEXT = Object.freeze({
   NO_PROJECT: "Project source <kind> is missing. Fix: run ctx_doctor.",
   UNKNOWN_FIELD: 'Unknown field "<f>". Fix: use "queries".',
   TIMEOUT: "Timed out after <ms> ms. Fix: pass background: true.",
+  OUTPUT_TOO_LARGE: "Output passed <bytes> bytes, more than one call can index; the command was stopped. Fix: write the output to a file and read it in parts.",
+  // #1611 D-1611-COLLECT-BOUND-1
   NO_GIT_BASH: "Git Bash not found. Fix: install Git for Windows.",
   // D-VT-WINBASH-1
   NO_RUNTIME: "No <lang> runtime on PATH. Fix: install it or pick another language.",
@@ -31254,7 +31264,7 @@ function resolveConfigDir(env) {
 import { basename as basename2, dirname as dirname3, isAbsolute as isAbsolute3, join as join3, resolve as resolve3 } from "node:path";
 
 // src/core/project/contain.ts
-import { dirname as dirname2, isAbsolute as isAbsolute2, join as join2, relative, resolve as resolve2, sep } from "node:path";
+import { dirname as dirname2, isAbsolute as isAbsolute2, join as join2, parse as parse3, relative, resolve as resolve2, sep } from "node:path";
 var { lstatSync, realpathSync: realpathSync2 } = process.getBuiltinModule("node:fs");
 function real(p) {
   try {
@@ -31285,17 +31295,22 @@ function allowedRootOf(containmentRoot, hostRoots, p) {
 function commonRoot(paths) {
   const reals = paths.map(real).filter((r) => r !== void 0);
   if (reals.length === 0) throw new RangeError("commonRoot needs at least one existing path");
+  return sharedRoot(reals);
+}
+function sharedRoot(reals, p = { sep, dirname: dirname2, parse: parse3 }) {
+  const parts = (s) => s.split(p.sep).filter((c) => c !== "");
+  const volume = (s) => p.parse(s).root.toLowerCase();
   const first = reals[0];
-  let n = components(first).length;
-  for (const r of reals) {
-    const rc = components(r);
-    const fc = components(first);
+  const fc = parts(first);
+  let n = fc.length;
+  for (const r of reals.filter((x) => volume(x) === volume(first))) {
+    const rc = parts(r);
     let i = 0;
     while (i < n && i < rc.length && rc[i] === fc[i]) i += 1;
     n = i;
   }
   let q = first;
-  while (components(q).length > n && dirname2(q) !== q) q = dirname2(q);
+  while (parts(q).length > n && p.dirname(q) !== q) q = p.dirname(q);
   return q;
 }
 function reachedThroughLink(root, p) {
@@ -31527,7 +31542,7 @@ function git(dir, args) {
 function containmentRootOf(dir, commonDir) {
   const repoDir = basename2(commonDir) === GIT_DIR_NAME ? dirname3(commonDir) : commonDir;
   const worktrees = git(dir, ["worktree", "list", "--porcelain"]).filter((l) => l.startsWith(GIT_WORKTREE_LINE_PREFIX)).map((l) => l.slice(GIT_WORKTREE_LINE_PREFIX.length));
-  return commonRoot([dirname3(repoDir), ...worktrees]);
+  return commonRoot([dir, dirname3(repoDir), ...worktrees]);
 }
 function resolveProject(agent, src) {
   return resolveProjectFrom(sourceOf(agent), agent, src);
@@ -34386,8 +34401,9 @@ function queryUnits(db, sessionId, q, limit, maxSourceId = Number.MAX_SAFE_INTEG
   const match = searchTerms(q).join(" OR ");
   if (match === "" || sessionId === "") return [];
   if (limit <= 0) return [];
-  const { room, deadline } = opts;
+  const { room, deadline, startBy } = opts;
   if (deadline !== void 0 && performance.now() >= deadline) return [];
+  if (startBy !== void 0 && performance.now() >= startBy) return [];
   const spans = stmt(
     db.raw,
     "SELECT unit_lo AS lo, unit_hi AS hi, coalesce(length(CAST(label AS BLOB)), 0) AS lb FROM sources WHERE session_id = ? AND id <= ? AND unit_lo IS NOT NULL ORDER BY unit_lo"
@@ -34888,7 +34904,7 @@ __export(external_exports, {
   object: () => object3,
   optional: () => optional3,
   overwrite: () => _overwrite3,
-  parse: () => parse4,
+  parse: () => parse5,
   parseAsync: () => parseAsync4,
   partialRecord: () => partialRecord,
   pipe: () => pipe3,
@@ -35171,7 +35187,7 @@ __export(core_exports6, {
   isValidBase64URL: () => isValidBase64URL3,
   isValidJWT: () => isValidJWT3,
   locales: () => locales_exports3,
-  parse: () => parse3,
+  parse: () => parse4,
   parseAsync: () => parseAsync3,
   prettifyError: () => prettifyError2,
   regexes: () => regexes_exports3,
@@ -35927,7 +35943,7 @@ var _parse5 = (_Err) => (schema, value, _ctx, _params) => {
   }
   return result.value;
 };
-var parse3 = /* @__PURE__ */ _parse5($ZodRealError3);
+var parse4 = /* @__PURE__ */ _parse5($ZodRealError3);
 var _parseAsync5 = (_Err) => async (schema, value, _ctx, params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
   let result = schema._zod.run({ value, issues: [] }, ctx);
@@ -43970,12 +43986,12 @@ var $ZodFunction3 = class {
       throw new Error("implement() must be called with a function");
     }
     const impl = (...args) => {
-      const parsedArgs = this._def.input ? parse3(this._def.input, args, void 0, { callee: impl }) : args;
+      const parsedArgs = this._def.input ? parse4(this._def.input, args, void 0, { callee: impl }) : args;
       if (!Array.isArray(parsedArgs)) {
         throw new Error("Invalid arguments schema: not an array or tuple schema.");
       }
       const output = func(...parsedArgs);
-      return this._def.output ? parse3(this._def.output, output, void 0, { callee: impl }) : output;
+      return this._def.output ? parse4(this._def.output, output, void 0, { callee: impl }) : output;
     };
     return impl;
   }
@@ -44875,7 +44891,7 @@ var ZodRealError3 = $constructor3("ZodError", initializer6, {
 });
 
 // node_modules/zod/v4/classic/parse.js
-var parse4 = /* @__PURE__ */ _parse5(ZodRealError3);
+var parse5 = /* @__PURE__ */ _parse5(ZodRealError3);
 var parseAsync4 = /* @__PURE__ */ _parseAsync5(ZodRealError3);
 var safeParse4 = /* @__PURE__ */ _safeParse3(ZodRealError3);
 var safeParseAsync4 = /* @__PURE__ */ _safeParseAsync3(ZodRealError3);
@@ -44903,7 +44919,7 @@ var ZodType3 = /* @__PURE__ */ $constructor3("ZodType", (inst, def) => {
     reg.add(inst, meta3);
     return inst;
   };
-  inst.parse = (data, params) => parse4(inst, data, params, { callee: inst.parse });
+  inst.parse = (data, params) => parse5(inst, data, params, { callee: inst.parse });
   inst.safeParse = (data, params) => safeParse4(inst, data, params);
   inst.parseAsync = async (data, params) => parseAsync4(inst, data, params, { callee: inst.parseAsync });
   inst.safeParseAsync = async (data, params) => safeParseAsync4(inst, data, params);
@@ -45869,7 +45885,7 @@ function date9(params) {
 config3(en_default3());
 
 // src/prompt/_generated.ts
-var INSTRUCTIONS = "context-mode keeps large output out of the conversation.\n\nWhen a step counts, sums, filters or finds something in over about 20 lines of data (logs, test or build output, big JSON or CSV, long files, web pages), use ctx_execute and print only the answer, not a raw Bash or Read result.\n\nA large tool result is indexed and cut to its best-matching parts; ctx_search finds the rest. A large file's Read is denied: use offset and limit, or ctx_execute with file set. Use normal tools for small output and edits.\n";
+var INSTRUCTIONS = "context-mode keeps large output out of the conversation.\n\nWhen a step counts, sums, filters or finds something in over about 20 lines of data (logs, test or build output, big JSON or CSV, long files, web pages), use ctx_execute and print only the answer, not a raw Bash or Read result.\n\nA large tool result is indexed and cut to its best-matching parts; ctx_search finds the rest. A large file's Read is denied: read a line range, or ctx_execute with file set. Use normal tools for small output and edits.\n";
 var TOOL_DESCRIPTIONS = Object.freeze({
   ctx_execute: 'Example: `ctx_execute({language:"shell",code:"git log --oneline -5"})`. Required: language, code.\nWrite code that prints only the answer, not the raw data. Runs code on the host as the user, in the project directory (shell, powershell, javascript, typescript, python, or another runtime on PATH); only what the code prints comes back. For a large file, set `file` to its local path: the code gets it in the CTX_FILE environment variable. Set `intent` when output may be large: the matching sections come back and the full output is indexed for ctx_search. `timeoutMs` defaults to and caps at 600000; then the whole process tree is killed.',
   ctx_batch: 'Example: `ctx_batch({commands:["git log --oneline -5"],queries:["recent changes"]})`. Required: commands, queries.\nRuns several shell commands, then answers several search queries over their combined output, in one call. Use it to collect facts from more than one command at once, for example test results plus recent commits, when you need specific answers rather than the full text. Returns the matching sections and a one-line footer.',
@@ -46470,6 +46486,8 @@ function runProcess(argv, o) {
     const stdoutChunks = [];
     const stderrChunks = [];
     let killedBy = null;
+    const maxBytes = o.maxBytes ?? COLLECT_MAX_BYTES;
+    let collected = 0;
     let settled2 = false;
     let held = false;
     let exited = false;
@@ -46499,9 +46517,10 @@ function runProcess(argv, o) {
       clearTimeout(drainTimer);
       clearTimeout(stopTimer);
       o.signal.removeEventListener("abort", onAbort);
+      const over = killedBy === "output";
       resolve10({
-        stdout: Buffer.concat(stdoutChunks),
-        stderr: Buffer.concat(stderrChunks),
+        stdout: over ? Buffer.alloc(0) : Buffer.concat(stdoutChunks),
+        stderr: over ? Buffer.alloc(0) : Buffer.concat(stderrChunks),
         exitCode,
         killed: killedBy,
         ...held ? { held: true } : {},
@@ -46527,14 +46546,24 @@ function runProcess(argv, o) {
       clearTimeout(graceTimer);
       graceTimer = setTimeout(finishHeld, PIPE_EOF_GRACE_MS);
     };
-    child.stdout.on("data", (chunk) => {
-      stdoutChunks.push(chunk);
+    const keep = (into, chunk) => {
+      if (killedBy === "output") return;
+      collected += chunk.length;
+      if (collected > maxBytes) {
+        stdoutChunks.length = 0;
+        stderrChunks.length = 0;
+        if (killedBy === null && !settled2) {
+          killedBy = "output";
+          clearTimeout(timer);
+          kill();
+        }
+        return;
+      }
+      into.push(chunk);
       bump();
-    });
-    child.stderr.on("data", (chunk) => {
-      stderrChunks.push(chunk);
-      bump();
-    });
+    };
+    child.stdout.on("data", (chunk) => keep(stdoutChunks, chunk));
+    child.stderr.on("data", (chunk) => keep(stderrChunks, chunk));
     child.on("close", (code, sig) => settle3(code, sig));
     child.on("exit", () => {
       if (settled2) return;
@@ -47164,6 +47193,7 @@ async function runCommand(cmd, shell, ctx, deadline, boundMs) {
   });
   if (r.killed === "timeout") return stoppedAt(cmd, formatError3("TIMEOUT", { ms: boundMs }));
   if (r.killed === "cancel") return stoppedAt(cmd, CANCELLED_LINE);
+  if (r.killed === "output") return stoppedAt(cmd, formatError3("OUTPUT_TOO_LARGE", { bytes: COLLECT_MAX_BYTES }));
   if (r.exitSignal !== void 0) return stoppedAt(cmd, formatError3("KILLED_BY_SIGNAL", { sig: r.exitSignal }));
   if (r.exitCode === null && r.stdout.length === 0 && r.stderr.length === 0) {
     return stoppedAt(cmd, formatError3("SPAWN_FAILED", { detail: shell }));
@@ -49446,7 +49476,7 @@ function parseTOML(code, options) {
 }
 
 // src/core/ops/atomic-file.ts
-import { chmodSync, lstatSync as lstatSync3, mkdirSync as mkdirSync5, readlinkSync, renameSync as renameSync4, statSync as statSync8, unlinkSync, writeFileSync as writeFileSync3 } from "node:fs";
+import { accessSync as accessSync2, chmodSync, constants as fsConstants2, lstatSync as lstatSync3, mkdirSync as mkdirSync5, readlinkSync, renameSync as renameSync4, statSync as statSync8, unlinkSync, writeFileSync as writeFileSync3 } from "node:fs";
 import path4 from "node:path";
 function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -49480,15 +49510,36 @@ function unlinkWithRetry(file2, opts = {}) {
     } catch (e) {
       if (errCode3(e) === "ENOENT") return;
       const busy = win && ATOMIC_RENAME_BUSY_CODES.includes(errCode3(e) ?? "");
-      if (!busy || attempt >= ATOMIC_RENAME_RETRIES) throw replaceFailure(file2, e);
+      if (!busy || attempt >= ATOMIC_RENAME_RETRIES) throw replaceFailure(file2, e, opts);
       sleep2(ATOMIC_RENAME_DELAY_MS);
     }
   }
 }
-function replaceFailure(file2, e) {
-  const busy = ATOMIC_RENAME_BUSY_CODES.includes(errCode3(e) ?? "");
+function replaceFailure(file2, e, opts = {}) {
+  const code = errCode3(e) ?? "";
   const cause = e.message;
-  return new Error(busy ? `Could not replace ${file2}: ${cause}. Fix: close the program using ${file2}, then re-run` : `Could not write ${file2}: ${cause}. Fix: check the path and its permissions, then re-run`, { cause: e });
+  const win = (opts.platform ?? process.platform) === "win32";
+  const access = !win && code === EACCES ? (opts.dirAccess ?? dirAccessOf)(path4.dirname(landingFile(file2))) : void 0;
+  if (access === void 0 && ATOMIC_RENAME_BUSY_CODES.includes(code)) {
+    return new Error(`Could not replace ${file2}: ${cause}. Fix: close the program using ${file2}, then re-run`, { cause: e });
+  }
+  const dir = path4.dirname(landingFile(file2));
+  const fix = access === void 0 || access.writable ? "check the path and its permissions" : access.owned ? `${dir} is not writable; run: chmod u+w ${dir}` : `${dir} is owned by another user; run: sudo chown -R "$(id -un)" ${dir}`;
+  return new Error(`Could not write ${file2}: ${cause}. Fix: ${fix}, then re-run`, { cause: e });
+}
+var EACCES = "EACCES";
+function dirAccessOf(dir) {
+  try {
+    const owned = process.getuid === void 0 || statSync8(dir).uid === process.getuid();
+    try {
+      accessSync2(dir, fsConstants2.W_OK);
+      return { owned, writable: true };
+    } catch {
+      return { owned, writable: false };
+    }
+  } catch {
+    return { owned: true, writable: true };
+  }
 }
 function removeTmpFile(tmp, opts = {}) {
   try {
@@ -49521,12 +49572,12 @@ function atomicWriteFile(file2, text, opts = {}) {
   } catch {
   }
   try {
-    writeFileSync3(tmp, text);
+    (opts.write ?? writeFileSync3)(tmp, text);
     if (mode !== void 0) chmodSync(tmp, mode);
     renameWithRetry(tmp, target, opts);
   } catch (e) {
     removeTmpFile(tmp, opts);
-    throw replaceFailure(file2, e);
+    throw replaceFailure(file2, e, opts);
   }
 }
 
@@ -50469,6 +50520,30 @@ function resolvePluginRoot(adapter, env, worktree) {
     throw missing(adapter.id, path9);
   }
 }
+var LINK_RECORD_SUFFIX = "-extension-install.json";
+var LINK_TYPE = "link";
+function linkSource(root, id) {
+  let doc;
+  try {
+    doc = JSON.parse(hostText(readFileSync8(join11(root, "." + id + LINK_RECORD_SUFFIX), "utf8")));
+  } catch {
+    return void 0;
+  }
+  if (typeof doc !== "object" || doc === null) return void 0;
+  const { type, source } = doc;
+  return type === LINK_TYPE && typeof source === "string" && source !== "" ? source : void 0;
+}
+function loadedPluginRoot(adapter, env, worktree) {
+  const root = resolvePluginRoot(adapter, env, worktree);
+  if (adapter.installMode !== "extension") return root;
+  const source = linkSource(root, adapter.id);
+  if (source === void 0) return root;
+  try {
+    return realpathSync4.native(source);
+  } catch {
+    throw missing(adapter.id, source);
+  }
+}
 
 // src/setup/pi-gate.ts
 import { existsSync as existsSync9, readFileSync as readFileSync9, realpathSync as realpathSync5 } from "node:fs";
@@ -51132,7 +51207,7 @@ function mcpWrong(row5, home, env, worktree, seen) {
   const file2 = mcpFile(row5, home, env);
   try {
     if (file2 === null) {
-      resolvePluginRoot(row5, env, worktree);
+      loadedPluginRoot(row5, env, worktree);
       return false;
     }
     if (row5.id === "opencode") return !opencodeListed(file2, worktree, opencodeBareLoadsV1(opencodeCacheDirOf(env, home)), seen);
@@ -51143,7 +51218,7 @@ function mcpWrong(row5, home, env, worktree, seen) {
   }
 }
 function hookFile(row5, spec, home, env, worktree) {
-  const root = spec.root === "plugin" ? resolvePluginRoot(row5, env, worktree) : spec.root === "home" ? home : worktree;
+  const root = spec.root === "plugin" ? loadedPluginRoot(row5, env, worktree) : spec.root === "home" ? home : worktree;
   const native = row5.id === "codex" ? codexNativeDir(env, home) : null;
   const file2 = native !== null ? join14(native, CODEX_PLUGIN_HOOKS_FILE) : row5.id === "codex" ? join14(codexDirOf(env, home), HOOKS_JSON_FILE) : row5.id === "copilot-cli" ? join14(copilotDirOf(env, home), ...spec.file.slice(1)) : row5.id === "kiro" ? join14(kiroDirOf(env, home), ...spec.file.slice(1)) : join14(root, ...spec.file);
   return file2;
@@ -51356,7 +51431,7 @@ function configPaths(row5, env, worktree) {
   }
   if (spec !== null && spec.root === "plugin" || row5.installMode === "marketplace" || row5.installMode === "plugin") {
     try {
-      out.push({ label: "plugin root", path: resolvePluginRoot(row5, env, worktree) });
+      out.push({ label: "plugin root", path: loadedPluginRoot(row5, env, worktree) });
     } catch (err) {
       out.push({ label: "plugin root", path: err instanceof Error ? err.message : String(err) });
     }
@@ -53294,7 +53369,7 @@ import { spawn as spawn3, spawnSync as spawnSync3 } from "node:child_process";
 
 // src/setup/spawn-bin.ts
 import { spawnSync as spawnSync2 } from "node:child_process";
-import { accessSync as accessSync2, constants as fsc, statSync as statSync10 } from "node:fs";
+import { accessSync as accessSync3, constants as fsc, statSync as statSync10 } from "node:fs";
 import path6 from "node:path";
 var WIN_EXT = ".COM;.EXE;.BAT;.CMD";
 var WIN_SHIM_EXTS = Object.freeze([".cmd", ".bat"]);
@@ -53311,7 +53386,7 @@ function whichBin(bin, env, platform = process.platform) {
     for (const n of names) {
       const f = path6.join(dir, n);
       try {
-        accessSync2(f, fsc.X_OK);
+        accessSync3(f, fsc.X_OK);
         if (statSync10(f).isFile()) return f;
       } catch {
       }
@@ -54603,7 +54678,7 @@ var ctxDoctor = Object.freeze({
 // src/core/tools/execute.ts
 import { existsSync as existsSync19, mkdtempSync as mkdtempSync2, rmSync as rmSync5, writeFileSync as writeFileSync6 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
-import { dirname as dirname11, join as join21, parse as parse5, resolve as resolve8 } from "node:path";
+import { dirname as dirname11, join as join21, parse as parse6, resolve as resolve8 } from "node:path";
 
 // src/core/index/select.ts
 var READ_LABEL = "SELECT label FROM sources WHERE id = ?";
@@ -54707,18 +54782,21 @@ var PS_ARGS = Object.freeze(["-NoProfile", "-NonInteractive", "-ExecutionPolicy"
 var PLAIN_OUTPUT_ENV2 = Object.freeze({ NO_COLOR: "1", FORCE_COLOR: "0" });
 var SOFT_EXIT = 1;
 var LAUNCHER = [
-  'const { spawn } = require("node:child_process");',
+  'const { spawn, spawnSync } = require("node:child_process");',
   'const { rmSync } = require("node:fs");',
-  "const [mode, dir, ...argv] = process.argv.slice(1);",
+  "const [mode, dir, ms, ...argv] = process.argv.slice(1);",
   'if (mode === "start") {',
-  '  const b = spawn(process.execPath, [...process.execArgv.filter((a) => a !== "--"), "--", "run", dir, ...argv], { detached: true, stdio: "ignore", windowsHide: true });',
+  '  const b = spawn(process.execPath, [...process.execArgv.filter((a) => a !== "--"), "--", "run", dir, ms, ...argv], { detached: true, stdio: "ignore", windowsHide: true });',
   "  b.unref();",
   "  process.stdout.write(String(b.pid));",
   "} else {",
   '  const done = () => { if (dir !== "") rmSync(dir, { recursive: true, force: true }); };',
   '  const c = spawn(argv[0], argv.slice(1), { stdio: "ignore", windowsHide: true });',
-  '  c.on("close", done);',
-  '  c.on("error", done);',
+  '  const stop = () => { done(); if (process.platform === "win32") spawnSync("taskkill", ["/T", "/F", "/PID", String(c.pid)], { windowsHide: true }); else process.kill(-process.pid, "SIGKILL"); };',
+  "  const t = Number(ms) > 0 ? setTimeout(stop, Number(ms)) : undefined;",
+  "  const end = () => { clearTimeout(t); done(); };",
+  '  c.on("close", end);',
+  '  c.on("error", end);',
   "}"
 ].join("\n");
 function fail4(text, journal) {
@@ -54737,7 +54815,7 @@ function fileError(given, abs, root, hostRoots) {
 function takesDashC(language, runtime) {
   if (language === "shell") return true;
   if (SCRIPT_EXT[language] !== void 0) return false;
-  return SHELL_FAMILY.includes(parse5(runtime).name);
+  return SHELL_FAMILY.includes(parse6(runtime).name);
 }
 function scriptArgv(language, runtime, file2) {
   return language === "powershell" ? [runtime, ...PS_ARGS, file2] : [runtime, file2];
@@ -54823,7 +54901,8 @@ async function handler3(raw, ctx) {
     }
     if (input.background === true) {
       const node3 = nodeLaunch(env);
-      const r2 = await runProcess([node3.file, "-e", LAUNCHER, "--", "start", tmpDir ?? "", ...argv], { cwd, env: node3.env, signal: ctx.signal, timeoutMs });
+      const bound = String(input.timeoutMs ?? 0);
+      const r2 = await runProcess([node3.file, "-e", LAUNCHER, "--", "start", tmpDir ?? "", bound, ...argv], { cwd, env: node3.env, signal: ctx.signal, timeoutMs });
       const pid = r2.stdout.toString("utf8");
       if (r2.exitCode !== 0 || pid === "" || !Number.isSafeInteger(Number(pid))) return fail4(spawnFailed(argv[0], cwd), journal);
       handedOff = true;
@@ -54832,6 +54911,7 @@ async function handler3(raw, ctx) {
     const r = await runProcess(argv, { cwd, env, signal: ctx.signal, timeoutMs });
     if (r.killed === "timeout") return fail4(new CtxError("TIMEOUT", { ms: timeoutMs }).toLine(), journal);
     if (r.killed === "cancel") return fail4(CANCELLED_LINE, journal);
+    if (r.killed === "output") return fail4(formatError3("OUTPUT_TOO_LARGE", { bytes: COLLECT_MAX_BYTES }), journal);
     if (r.exitSignal !== void 0) return fail4(formatError3("KILLED_BY_SIGNAL", { sig: r.exitSignal }), journal);
     if (r.exitCode === null) return fail4(spawnFailed(argv[0], cwd), journal);
     return await finish(input, ctx, r, r.exitCode, { ...journal, exit_code: r.exitCode });
@@ -55033,19 +55113,24 @@ var PRIVATE_RANGES = [
   // D-SSRF-RANGES-1: local-use NAT64 (RFC 8215)
   ["fc00::", 7, "ipv6"],
   ["fe80::", 10, "ipv6"],
-  ["fec0::", 10, "ipv6"]
+  ["fec0::", 10, "ipv6"],
   // D-SSRF-RANGES-1: site-local (RFC 3879)
+  ["2001:2::", 48, "ipv6"]
+  // D-1616-FAKEIP-DUAL-STACK-1: IPv6 benchmarking (RFC 5180), the IPv6 twin of 198.18.0.0/15
 ];
 var BLOCKED = new BlockList();
 for (const [net, prefix, type] of PRIVATE_RANGES) BLOCKED.addSubnet(net, prefix, type);
 var FAKE_IP_POOL = new BlockList();
 FAKE_IP_POOL.addSubnet("198.18.0.0", 15, "ipv4");
+FAKE_IP_POOL.addSubnet("2001:2::", 48, "ipv6");
+FAKE_IP_POOL.addSubnet("fc00::", 18, "ipv6");
 var FAKE_IP_PROBE_TLD = ".invalid";
 var FAKE_IP_PROBE_BYTES = 8;
 var FAKE_IP_PROBE_MS = 1500;
 var fakeIpProbe;
 function inFakeIpPool(address) {
-  return isIP(address) === 4 && FAKE_IP_POOL.check(address, "ipv4");
+  const family = isIP(address);
+  return family !== 0 && FAKE_IP_POOL.check(address, family === 4 ? "ipv4" : "ipv6");
 }
 function fakeIpResolver() {
   fakeIpProbe ??= new Promise((resolve10) => {
@@ -55078,6 +55163,7 @@ function baseHeaders() {
 }
 var ACCEPT_ENCODING = "gzip, deflate, br";
 var FETCH_DECODED_MAX_BYTES = 64 * 1024 * 1024;
+var BODY_TOO_LARGE = "ERR_BUFFER_TOO_LARGE";
 var DEFLATE_ZLIB_CMF = 120;
 function decodeOne(body, coding) {
   const { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } = process.getBuiltinModule("node:zlib");
@@ -55206,11 +55292,18 @@ function noProxy(u) {
   }
   return false;
 }
+function credential(part) {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    throw fail5("ERR_INVALID_URL");
+  }
+}
 function pickProxy(u) {
   const raw = envValue2(u.protocol === "https:" ? "HTTPS_PROXY" : "HTTP_PROXY");
   if (raw === void 0 || noProxy(u)) return void 0;
   const p = parseUrl(raw.includes("://") ? raw : "http://" + raw);
-  const auth = p.username === "" ? void 0 : "Basic " + Buffer.from(decodeURIComponent(p.username) + ":" + decodeURIComponent(p.password)).toString("base64");
+  const auth = p.username === "" ? void 0 : "Basic " + Buffer.from(credential(p.username) + ":" + credential(p.password)).toString("base64");
   return { url: p, auth };
 }
 function ipv6Words(address) {
@@ -55336,7 +55429,14 @@ function request(u, conn, proxy, signal) {
 function readBody(res) {
   return new Promise((resolve10, reject) => {
     const parts = [];
-    res.on("data", (b) => parts.push(b));
+    let size = 0;
+    res.on("data", (b) => {
+      size += b.length;
+      if (size <= FETCH_DECODED_MAX_BYTES) return void parts.push(b);
+      parts.length = 0;
+      reject(fail5(BODY_TOO_LARGE));
+      res.destroy();
+    });
     res.on("end", () => resolve10(Buffer.concat(parts)));
     res.on("error", (err) => reject(fail5(causeCode(err))));
     res.on("aborted", () => reject(fail5("ECONNRESET")));
@@ -59257,10 +59357,10 @@ function getMediaElements(where) {
       if (value)
         media[attrib] = value;
     }
-    for (const [attrib, parse6] of MEDIA_NUMBERS) {
+    for (const [attrib, parse7] of MEDIA_NUMBERS) {
       const value = attribs[attrib];
       if (value)
-        media[attrib] = parse6(value, 10);
+        media[attrib] = parse7(value, 10);
     }
     if (attribs["expression"]) {
       media.expression = attribs["expression"];
@@ -61064,14 +61164,14 @@ function writeWithRollback(file2, text, write, atomic) {
     removeTmpFile(tmp, atomic);
     if (!had) {
       removeTmpFile(file2, atomic);
-      throw replaceFailure(file2, err);
+      throw replaceFailure(file2, err, atomic);
     }
     try {
       renameWithRetry(trash, file2, atomic);
     } catch (restoreErr) {
-      throw new Error(`${replaceFailure(file2, err).message}. The original is kept at ${trash}`, { cause: restoreErr });
+      throw new Error(`${replaceFailure(file2, err, atomic).message}. The original is kept at ${trash}`, { cause: restoreErr });
     }
-    throw replaceFailure(file2, err);
+    throw replaceFailure(file2, err, atomic);
   }
   try {
     unlinkWithRetry(trash, atomic);
@@ -61384,7 +61484,7 @@ function pluginRootRow(adapter, env) {
   const own4 = bundleDir();
   let root;
   try {
-    root = resolvePluginRoot(adapter, env);
+    root = loadedPluginRoot(adapter, env);
   } catch (err) {
     if (err instanceof CtxError && err.code === "PLUGIN_ROOT_MISSING") return [row4(UPGRADE_PLUGIN_ROOT_AREA, UPGRADE_NOT_FOUND, own4)];
     throw err;
@@ -61803,6 +61903,20 @@ async function startServer(argv, env) {
     await settled(db.path);
     await writer.append(db.path, ownCallRow(project, ctx, name, reply4));
   }
+  async function boundedWrite(write) {
+    let timer;
+    const late = new Promise((resolve10) => {
+      timer = setTimeout(resolve10, JOURNAL_REPLY_WAIT_MS, true);
+    });
+    const done = write.then(() => false);
+    done.catch(() => {
+    });
+    try {
+      return await Promise.race([done, late]) ? { write } : void 0;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   function dispatch(server, tool) {
     return async (input, req) => {
       const meta3 = req.mcpReq._meta;
@@ -61876,8 +61990,14 @@ async function startServer(argv, env) {
         }
         if (resolved !== void 0) {
           try {
-            await journal(resolved, ctx, tool.name, reply4);
-            buildAfterReply(resolved.dbPath, (err) => console.error("context-mode: after-reply store step: " + (err instanceof Error ? err.message : String(err))));
+            const dbPath = resolved.dbPath;
+            const after = () => buildAfterReply(dbPath, (err) => console.error("context-mode: after-reply store step: " + (err instanceof Error ? err.message : String(err))));
+            const inFlight = await boundedWrite(journal(resolved, ctx, tool.name, reply4));
+            if (inFlight === void 0) after();
+            else {
+              console.error(`context-mode: the journal writer did not answer in ${JOURNAL_REPLY_WAIT_MS} ms; the ${tool.name} reply goes out, its row follows`);
+              inFlight.write.then(after, (err) => console.error(`context-mode: the ${tool.name} journal row failed after its reply: ` + (err instanceof Error ? err.message : String(err))));
+            }
           } catch (err) {
             reply4 = tool.name === DOCTOR_TOOL_NAME ? { ...reply4, text: reply4.text + "\n" + JOURNAL_SKIPPED_LINE(errorReply(err).text) } : errorReply(err);
           }
