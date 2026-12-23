@@ -27,3 +27,11 @@ node --test e2e/cases/GP3-hooks.e2e.mjs
 
 验证时向 `node plugins/claude-code/hook.mjs --agent codex` 的标准输入发送 `PreToolUse` 事件，检查 `Bash` 的 `tool_input.command`。
 同时用临时 HOME 和 `--agent claude-code` 验证 `permissions.deny`。生成成品不会自动更新已安装的插件。
+
+## 同步上游 a5ad4c50
+
+- 上游最新发布版仍为 `v2.2.24`。合入正式发布提交及后续 README 统计更新，共 3 个提交；保留 fork 的 jq/curl 规则和 Codex marketplace 名称。
+- `plugins/claude-code` 的冲突均为生成物。先保留原成品完成源码合并，再以合并提交 `4d79525c` 为 `--sha` 重新构建、生成 marketplace 目录和 `SHA256SUMS`，不手工拼接 bundle。
+- 使用本机 Volta 的 Node `24.22.3`，在当前 worktree 独立安装开发依赖。其他 worktree 的 `node_modules` 可能过期；本次发现旧目录中的 zod 为 `3.25.76`，当前源码要求 `^4.6.7`，因此没有复用。
+- 验证：`tsc --noEmit`、prompt lint、README 检查、成品全部 SHA-256 校验通过。
+- `tests/0008-enforcement.test.mjs`、`tests/0018-contracts.test.mjs`、`tests/0018-build.test.mjs` 合计 348 项通过、2 项跳过；`e2e/cases/GP3-hooks.e2e.mjs` 为 33 项通过、3 项跳过，均无失败。跳过项涉及 Windows、已标记的 Qwen Windows 问题，以及本机未安装的 Pi、ZCode 和 Node 18；未执行全量测试。
